@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}Settings · EmailPro{% endblock %}
+{% block heading %}Settings{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h2 class="page-title">Workspace configuration</h2>
+    <p class="page-subtitle">Adjust campaign defaults and review integration status. Secrets are never shown here.</p>
+  </div>
+</div>
+
+<div class="grid-2">
+  <!-- Form settings -->
+  <section class="card">
+    <div class="card-header">
+      <h3>Campaign defaults</h3>
+      <p>Saved to <code>data/settings.json</code>.</p>
+    </div>
+
+    <form id="settingsForm">
+      <div class="form-group">
+        <label for="site_name">Site / workspace name</label>
+        <input type="text" id="site_name" name="site_name" class="input" value="{{ settings.site_name }}">
+      </div>
+
+      <div class="form-group">
+        <label for="default_subject">Default subject</label>
+        <input type="text" id="default_subject" name="default_subject" class="input" value="{{ settings.default_subject }}">
+      </div>
+
+      <div class="form-group">
+        <label for="default_template">Default email template</label>
+        <textarea id="default_template" name="default_template" class="input textarea-code" rows="8">{{ settings.default_template }}</textarea>
+        <div class="hint">Variables: <code>{{ '{{ownerName}}' }}</code>, <code>{{ '{{businessName}}' }}</code>, <code>{{ '{{whatsappNumber}}' }}</code>, <code>{{ '{{unsubscribeUrl}}' }}</code></div>
+      </div>
+
+      <div class="form-group">
+        <label for="send_delay">Send delay between emails (seconds, 0-60)</label>
+        <input type="number" id="send_delay" name="send_delay" class="input" min="0" max="60" value="{{ settings.send_delay }}">
+      </div>
+
+      <div class="form-group">
+        <label for="test_recipient">Default test recipient</label>
+        <input type="email" id="test_recipient" name="test_recipient" class="input" placeholder="you@example.com" value="{{ settings.test_recipient }}">
+      </div>
+
+      <div class="form-group">
+        <label for="unsubscribe_url">Default unsubscribe URL</label>
+        <input type="text" id="unsubscribe_url" name="unsubscribe_url" class="input" placeholder="https://example.com/unsubscribe" value="{{ settings.unsubscribe_url }}">
+        <div class="hint">Used when a recipient's metadata has no <code>unsubscribeUrl</code> value.</div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Save settings</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Integration status -->
+  <section class="card">
+    <div class="card-header">
+      <h3>Integration status</h3>
+      <p>Configured through the <code>.env</code> file.</p>
+    </div>
+
+    <ul class="status-list">
+      <li class="status-item">
+        <div class="status-icon {{ 'ok' if config_status.gemini_configured else 'warn' }}"></div>
+        <div class="status-body">
+          <strong>Gemini AI</strong>
+          <span>{% if config_status.gemini_configured %}Connected · model {{ config_status.gemini_model }}{% else %}Not configured - set GEMINI_API_KEY in .env{% endif %}</span>
+        </div>
+      </li>
+      <li class="status-item">
+        <div class="status-icon {{ 'ok' if config_status.gmail_configured else 'warn' }}"></div>
+        <div class="status-body">
+          <strong>Gmail SMTP</strong>
+          <span>{% if config_status.gmail_configured %}{{ config_status.gmail_email }}{% else %}Not configured - set GMAIL_EMAIL and GMAIL_APP_PASSWORD in .env{% endif %}</span>
+        </div>
+      </li>
+      <li class="status-item">
+        <div class="status-icon {{ 'warn' if config_status.test_mode else 'ok' }}"></div>
+        <div class="status-body">
+          <strong>Test mode</strong>
+          <span>{% if config_status.test_mode %}ON - emails are simulated, none are sent{% else %}OFF - real emails are sent{% endif %}</span>
+        </div>
+      </li>
+      <li class="status-item">
+        <div class="status-icon ok"></div>
+        <div class="status-body">
+          <strong>SMTP endpoint</strong>
+          <span>{{ config_status.smtp_host }}:{{ config_status.smtp_port }}{% if config_status.test_mode %} (used only when TEST_MODE=false){% endif %}</span>
+        </div>
+      </li>
+    </ul>
+
+    <div class="card-subnote">
+      <strong>Never store real passwords here.</strong> API keys and app passwords live only in <code>.env</code>,
+      which is excluded from version control. To change them, edit <code>.env</code> and restart the server.
+    </div>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+
+{% block title %}Send Campaign · EmailPro{% endblock %}
+{% block heading %}Send Campaign{% endblock %}
+
+{% block content %}
+<script>window.PREVIEW_DATA = {{ preview | tojson }};</script>
+<div class="page-head">
+  <div>
+    <h2 class="page-title">Create and send your campaign</h2>
+    <p class="page-subtitle">Build an HTML template, preview it, attach your PDF catalog and send through Gmail SMTP.</p>
+  </div>
+  {% if test_mode %}
+    <span class="chip chip-warning">TEST MODE - no real emails are sent</span>
+  {% endif %}
+</div>
+
+<div class="grid-2 grid-campaign">
+  <!-- Composer -->
+  <section class="card">
+    <div class="card-header">
+      <h3>Campaign composer</h3>
+      <p>Recipients are selected from your classified lists.</p>
+    </div>
+
+    <form id="sendForm">
+      <div class="form-group">
+        <label for="recipients">Recipients</label>
+        <div class="radio-row">
+          <label class="radio-card"><input type="radio" name="recipients" value="business" checked>
+            <span class="radio-body"><strong>Business</strong><small>{{ summary.business }} recipients</small></span>
+          </label>
+          <label class="radio-card"><input type="radio" name="recipients" value="individual">
+            <span class="radio-body"><strong>Individual</strong><small>{{ summary.individual }} recipients</small></span>
+          </label>
+          <label class="radio-card"><input type="radio" name="recipients" value="all">
+            <span class="radio-body"><strong>All</strong><small>{{ summary.business + summary.individual }} recipients</small></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="subject">Subject</label>
+        <input type="text" id="subject" name="subject" class="input" value="{{ settings.default_subject }}" required>
+      </div>
+
+      <div class="form-group">
+        <label for="template">HTML email template</label>
+        <textarea id="template" name="template" class="input textarea-code" rows="10">{{ settings.default_template }}</textarea>
+        <div class="hint">Supported variables:
+          <code>{{ '{{ownerName}}' }}</code>, <code>{{ '{{businessName}}' }}</code>,
+          <code>{{ '{{whatsappNumber}}' }}</code>, <code>{{ '{{unsubscribeUrl}}' }}</code>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="catalog">PDF catalog (attachment)</label>
+        <input type="file" id="catalog" name="catalog" accept=".pdf" class="input-file">
+        <label class="checkbox"><input type="checkbox" name="use_catalog" {% if catalog_exists %}checked{% endif %}> Attach previously uploaded catalog{% if not catalog_exists %} (none uploaded yet){% endif %}</label>
+      </div>
+
+      <div class="form-actions form-actions-wrap">
+        <button type="button" class="btn btn-secondary" id="previewBtn">Preview email</button>
+        <button type="submit" class="btn btn-primary" id="sendBtn">
+          <span class="btn-spinner hidden" id="sendSpinner"></span>
+          Send campaign
+        </button>
+      </div>
+    </form>
+
+    <hr class="divider">
+    <h4 class="subsection-title">Test send</h4>
+    <p class="card-note">Send a single test email first to check formatting.</p>
+    <form id="testForm" class="inline-form">
+      <div class="form-group">
+        <label for="test_recipient">Test recipient</label>
+        <input type="email" id="test_recipient" name="test_recipient" class="input" placeholder="you@example.com" value="{{ settings.test_recipient }}">
+      </div>
+      <button type="submit" class="btn btn-secondary" id="testSendBtn">Send test email</button>
+    </form>
+  </section>
+
+  <!-- Preview pane -->
+  <section class="card">
+    <div class="card-header">
+      <h3>Live preview</h3>
+      <p>Renders the template with the first selected recipient's data.</p>
+    </div>
+    <div class="preview-toolbar">
+      <span class="chip chip-blue">Subject: <span id="previewSubject">—</span></span>
+      <span class="chip chip-blue" id="previewAttachment">No attachment</span>
+    </div>
+    <div class="preview-frame">
+      <iframe id="previewFrame" sandbox="" title="Email preview"></iframe>
+      <div class="preview-placeholder" id="previewPlaceholder">
+        <div class="empty-icon">@</div>
+        <p>Your email preview will appear here.</p>
+        <span>Edit the template and click "Preview email".</span>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Recent sends -->
+<section class="card">
+  <div class="card-header">
+    <h3>Recent sends</h3>
+    <p>Latest entries from <code>data/sent_log.csv</code>.</p>
+  </div>
+  {% if sent_log %}
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Email</th><th>Timestamp</th><th>Status</th><th>Message</th></tr></thead>
+        <tbody>
+          {% for entry in sent_log %}
+            <tr>
+              <td class="mono">{{ entry.email }}</td>
+              <td>{{ entry.timestamp }}</td>
+              <td>
+                {% if entry.status == 'sent' %}<span class="badge badge-green">sent</span>
+                {% elif entry.status == 'failed' %}<span class="badge badge-red">failed</span>
+                {% else %}<span class="badge badge-gray">skipped</span>{% endif %}
+              </td>
+              <td class="text-muted">{{ entry.message }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">@</div>
+      <p>No emails sent yet</p>
+      <span>Compose a campaign on the left and press send.</span>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

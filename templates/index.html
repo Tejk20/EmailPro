@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard · EmailPro{% endblock %}
+{% block heading %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h2 class="page-title">Campaign overview</h2>
+    <p class="page-subtitle">A live snapshot of your leads, classifications and email activity.</p>
+  </div>
+  <a href="{{ url_for('send_page') }}" class="btn btn-primary">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+    New campaign
+  </a>
+</div>
+
+<!-- Stat cards -->
+<div class="stat-grid">
+  <div class="stat-card">
+    <div class="stat-icon icon-indigo">@</div>
+    <div class="stat-meta"><span class="stat-label">Total leads</span><span class="stat-value">{{ summary.total_leads }}</span></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon icon-blue">B</div>
+    <div class="stat-meta"><span class="stat-label">Business emails</span><span class="stat-value">{{ summary.business }}</span></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon icon-teal">I</div>
+    <div class="stat-meta"><span class="stat-label">Individual emails</span><span class="stat-value">{{ summary.individual }}</span></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon icon-green">✓</div>
+    <div class="stat-meta"><span class="stat-label">Emails sent</span><span class="stat-value">{{ summary.sent }}</span></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon icon-red">✕</div>
+    <div class="stat-meta"><span class="stat-label">Failed emails</span><span class="stat-value">{{ summary.failed }}</span></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon icon-amber">↻</div>
+    <div class="stat-meta"><span class="stat-label">Duplicates removed</span><span class="stat-value">{{ summary.duplicates_removed }}</span></div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <!-- Pipeline status -->
+  <section class="card">
+    <div class="card-header">
+      <h3>Data pipeline</h3>
+      <p>Leads → Validation → Classification</p>
+    </div>
+    <div class="pipeline">
+      <div class="pipeline-step">
+        <div class="step-row">
+          <span class="step-label">Total leads imported</span>
+          <span class="step-value">{{ summary.total_leads }}</span>
+        </div>
+        <div class="progress"><div class="progress-bar bar-indigo" style="width: {{ (summary.total_leads / [summary.total_leads,1]|max) * 100 if summary.total_leads else 0 }}%"></div></div>
+      </div>
+      <div class="pipeline-step">
+        <div class="step-row">
+          <span class="step-label">Validated (valid)</span>
+          <span class="step-value">{{ summary.valid }}</span>
+        </div>
+        <div class="progress"><div class="progress-bar bar-blue" style="width: {{ (summary.valid / summary.total_leads * 100) if summary.total_leads else 0 }}%"></div></div>
+      </div>
+      <div class="pipeline-step">
+        <div class="step-row">
+          <span class="step-label">Classified (business + individual)</span>
+          <span class="step-value">{{ summary.business + summary.individual }}</span>
+        </div>
+        <div class="progress"><div class="progress-bar bar-teal" style="width: {{ ((summary.business + summary.individual) / summary.total_leads * 100) if summary.total_leads else 0 }}%"></div></div>
+      </div>
+      <div class="pipeline-step">
+        <div class="step-row">
+          <span class="step-label">Contacted</span>
+          <span class="step-value">{{ summary.sent }}</span>
+        </div>
+        <div class="progress"><div class="progress-bar bar-green" style="width: {{ (summary.sent / [summary.total_leads,1]|max * 100) if summary.total_leads else 0 }}%"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Recent activity -->
+  <section class="card">
+    <div class="card-header">
+      <h3>Recent activity</h3>
+      <p>Latest actions across your workspace</p>
+    </div>
+    {% if activity %}
+      <ul class="activity-list">
+        {% for entry in activity %}
+          <li class="activity-item">
+            <div class="activity-dot dot-{{ ['indigo','blue','teal','green','amber','red'] | random }}"></div>
+            <div class="activity-body">
+              <span class="activity-action">{{ entry.action }}</span>
+              <span class="activity-detail">{{ entry.detail }}</span>
+            </div>
+            <span class="activity-time">{{ entry.timestamp }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <div class="empty-state">
+        <div class="empty-icon">@</div>
+        <p>No activity yet</p>
+        <span>Upload a CSV to get started.</span>
+      </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

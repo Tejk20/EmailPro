@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}Reports · EmailPro{% endblock %}
+{% block heading %}Reports{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h2 class="page-title">Performance &amp; activity reports</h2>
+    <p class="page-subtitle">Every number below is computed live from your data files.</p>
+  </div>
+  <div class="page-actions">
+    <a href="{{ url_for('download_report', type='report') }}" class="btn btn-primary">Export report CSV</a>
+    <div class="dropdown">
+      <button class="btn btn-secondary" id="exportMenuBtn">Export data...</button>
+      <div class="dropdown-menu hidden" id="exportMenu">
+        <a href="{{ url_for('download_report', type='business') }}">business_emails.csv</a>
+        <a href="{{ url_for('download_report', type='individual') }}">individual_emails.csv</a>
+        <a href="{{ url_for('download_report', type='cleaned') }}">cleaned_emails.csv</a>
+        <a href="{{ url_for('download_report', type='sent') }}">sent_log.csv</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="stat-grid">
+  <div class="stat-card"><div class="stat-icon icon-indigo">@</div><div class="stat-meta"><span class="stat-label">Total leads</span><span class="stat-value">{{ summary.total_leads }}</span></div></div>
+  <div class="stat-card"><div class="stat-icon icon-blue">✓</div><div class="stat-meta"><span class="stat-label">Valid emails</span><span class="stat-value">{{ summary.valid }}</span></div></div>
+  <div class="stat-card"><div class="stat-icon icon-red">✕</div><div class="stat-meta"><span class="stat-label">Invalid emails</span><span class="stat-value">{{ summary.invalid }}</span></div></div>
+  <div class="stat-card"><div class="stat-icon icon-blue">B</div><div class="stat-meta"><span class="stat-label">Business</span><span class="stat-value">{{ summary.business }}</span></div></div>
+  <div class="stat-card"><div class="stat-icon icon-teal">I</div><div class="stat-meta"><span class="stat-label">Individual</span><span class="stat-value">{{ summary.individual }}</span></div></div>
+  <div class="stat-card"><div class="stat-icon icon-green">S</div><div class="stat-meta"><span class="stat-label">Emails sent</span><span class="stat-value">{{ summary.sent }}</span></div></div>
+  <div class="stat-card"><div class="stat-icon icon-red">F</div><div class="stat-meta"><span class="stat-label">Failed emails</span><span class="stat-value">{{ summary.failed }}</span></div></div>
+  <div class="stat-card"><div class="stat-icon icon-amber">%</div><div class="stat-meta"><span class="stat-label">Success rate</span><span class="stat-value">{{ summary.success_rate }}%</span></div></div>
+</div>
+
+<div class="grid-2">
+  <!-- Success rate meter -->
+  <section class="card">
+    <div class="card-header"><h3>Delivery success rate</h3><p>sent / (sent + failed)</p></div>
+    <div class="meter">
+      <div class="meter-track"><div class="meter-fill" style="width: {{ summary.success_rate }}%"></div></div>
+      <div class="meter-label"><span>{{ summary.success_rate }}% success</span><span>{{ summary.sent }} sent · {{ summary.failed }} failed · {{ summary.skipped }} skipped</span></div>
+    </div>
+  </section>
+
+  <!-- Recent email activity -->
+  <section class="card">
+    <div class="card-header"><h3>Recent email activity</h3><p>Latest entries in the send log.</p></div>
+    <div class="table-wrap table-wrap-compact">
+      {% if sent_log %}
+        <table class="table">
+          <thead><tr><th>Email</th><th>Status</th><th>When</th></tr></thead>
+          <tbody>
+            {% for entry in sent_log[:10] %}
+              <tr>
+                <td class="mono">{{ entry.email }}</td>
+                <td>
+                  {% if entry.status == 'sent' %}<span class="badge badge-green">sent</span>
+                  {% elif entry.status == 'failed' %}<span class="badge badge-red">failed</span>
+                  {% else %}<span class="badge badge-gray">skipped</span>{% endif %}
+                </td>
+                <td class="text-muted">{{ entry.timestamp }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <div class="empty-state">
+          <div class="empty-icon">@</div>
+          <p>No email activity yet</p>
+          <span>Send a campaign to see activity here.</span>
+        </div>
+      {% endif %}
+    </div>
+  </section>
+</div>
+
+<!-- Full activity log -->
+<section class="card">
+  <div class="card-header">
+    <h3>Full activity log</h3>
+    <p>Everything that happened in the workspace.</p>
+  </div>
+  {% if activity %}
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Timestamp</th><th>Action</th><th>Detail</th></tr></thead>
+        <tbody>
+          {% for entry in activity %}
+            <tr>
+              <td class="mono">{{ entry.timestamp }}</td>
+              <td><strong>{{ entry.action }}</strong></td>
+              <td class="text-muted">{{ entry.detail }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">@</div>
+      <p>No activity recorded yet</p>
+      <span>Actions such as uploads, validation and campaigns appear here.</span>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

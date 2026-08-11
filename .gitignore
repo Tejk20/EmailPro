@@ -1,0 +1,19 @@
+# Secrets - never commit the real .env
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+
+# Runtime data (recreated automatically)
+data/cleaned_emails.csv
+data/business_emails.csv
+data/individual_emails.csv
+data/sent_log.csv
+data/activity_log.csv
+data/stats.json
+data/settings.json
+data/uploads/
+!data/sample_leads.csv

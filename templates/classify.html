@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}AI Classification · EmailPro{% endblock %}
+{% block heading %}AI Classification{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h2 class="page-title">Classify leads with Gemini</h2>
+    <p class="page-subtitle">Every valid, unclassified email is sent to the Gemini API which labels it as <strong>BUSINESS</strong> or <strong>INDIVIDUAL</strong>.</p>
+  </div>
+</div>
+
+<div class="stat-grid stat-grid-small">
+  <div class="stat-card">
+    <div class="stat-icon icon-blue">B</div>
+    <div class="stat-meta"><span class="stat-label">Business</span><span class="stat-value">{{ summary.business }}</span></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon icon-teal">I</div>
+    <div class="stat-meta"><span class="stat-label">Individual</span><span class="stat-value">{{ summary.individual }}</span></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon icon-amber">~</div>
+    <div class="stat-meta"><span class="stat-label">Waiting to classify</span><span class="stat-value">{{ unclassified|length }}</span></div>
+  </div>
+</div>
+
+<section class="card">
+  <div class="card-header">
+    <h3>Run classification</h3>
+    <p>Results are saved to <code>data/business_emails.csv</code> and <code>data/individual_emails.csv</code>.</p>
+  </div>
+
+  {% if unclassified %}
+    <p class="card-note">
+      <strong>{{ unclassified|length }}</strong> email(s) will be classified. This uses your Gemini API key and may take a few seconds.
+    </p>
+    <div class="form-actions">
+      <button class="btn btn-primary" id="classifyBtn">
+        <span class="btn-spinner hidden" id="classifySpinner"></span>
+        Classify with AI
+      </button>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">AI</div>
+      <p>Nothing to classify</p>
+      <span>All valid emails have already been classified. Upload or validate more leads first.</span>
+    </div>
+  {% endif %}
+</section>
+
+<section class="card">
+  <div class="card-header">
+    <h3>Emails waiting for classification</h3>
+    <p>Valid emails that have not been classified yet.</p>
+  </div>
+  {% if unclassified %}
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Email</th><th>Owner</th><th>Business</th></tr></thead>
+        <tbody>
+          {% for lead in unclassified %}
+            <tr>
+              <td class="mono">{{ lead.email }}</td>
+              <td>{{ lead.ownerName or '—' }}</td>
+              <td>{{ lead.businessName or '—' }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">✓</div>
+      <p>Queue is empty</p>
+      <span>Upload a CSV and validate the emails to fill this queue.</span>
+    </div>
+  {% endif %}
+</section>
+
+<!-- Classification results (rendered by JS after a run) -->
+<section class="card hidden" id="resultsCard">
+  <div class="card-header">
+    <h3>Classification results</h3>
+    <p id="resultsSummary"></p>
+  </div>
+  <div class="result-pills" id="resultPills"></div>
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>Email</th><th>Label</th></tr></thead>
+      <tbody id="resultsBody"></tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

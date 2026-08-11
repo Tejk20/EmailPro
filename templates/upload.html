@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block title %}Upload CSV · EmailPro{% endblock %}
+{% block heading %}Upload leads{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h2 class="page-title">Import your email list</h2>
+    <p class="page-subtitle">Upload a CSV with an <code>email</code> column. Extra columns such as <code>ownerName</code>, <code>businessName</code> and <code>whatsappNumber</code> are kept and can be used in email templates.</p>
+  </div>
+</div>
+
+<div class="grid-2">
+  <!-- Upload card -->
+  <section class="card">
+    <div class="card-header">
+      <h3>Upload CSV</h3>
+      <p>Only .csv files are accepted (max 10 MB).</p>
+    </div>
+
+    <div class="dropzone" id="dropzone">
+      <input type="file" id="csvFile" accept=".csv,text/csv" hidden>
+      <div class="dropzone-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      </div>
+      <p class="dropzone-title">Drag &amp; drop your CSV here</p>
+      <p class="dropzone-sub">or</p>
+      <button class="btn btn-primary" id="browseBtn">Browse files</button>
+      <p class="dropzone-file" id="selectedFile"></p>
+    </div>
+
+    <div class="form-actions">
+      <button class="btn btn-primary" id="uploadBtn" disabled>
+        <span class="btn-spinner hidden" id="uploadSpinner"></span>
+        Import CSV
+      </button>
+      <button class="btn btn-secondary" id="removeDupBtn">Remove duplicates</button>
+      <button class="btn btn-secondary" id="validateBtn">Validate emails</button>
+    </div>
+
+    <div class="card-subnote">
+      <strong>Tip:</strong> a sample file is included at <code>data/sample_leads.csv</code>.
+    </div>
+  </section>
+
+  <!-- Upload preview -->
+  <section class="card">
+    <div class="card-header">
+      <h3>Imported preview</h3>
+      <p id="previewInfo">Nothing imported yet.</p>
+    </div>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Email</th></tr></thead>
+        <tbody id="previewBody">
+          <tr><td class="text-muted">Upload a file to see a preview.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<!-- Current lead list -->
+<section class="card">
+  <div class="card-header">
+    <h3>Current lead list</h3>
+    <p>{{ leads|length }} record(s) stored in <code>data/cleaned_emails.csv</code>.</p>
+  </div>
+  <div class="table-wrap">
+    {% if leads %}
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Email</th>
+            <th>Status</th>
+            <th>Classification</th>
+            <th>Owner</th>
+            <th>Business</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for lead in leads[:100] %}
+            <tr>
+              <td class="mono">{{ lead.email }}</td>
+              <td>
+                {% if lead.status == 'valid' %}<span class="badge badge-green">valid</span>
+                {% elif lead.status == 'invalid' %}<span class="badge badge-red">invalid</span>
+                {% else %}<span class="badge badge-gray">pending</span>{% endif %}
+              </td>
+              <td>
+                {% if lead.classification == 'business' %}<span class="badge badge-blue">business</span>
+                {% elif lead.classification == 'individual' %}<span class="badge badge-teal">individual</span>
+                {% else %}<span class="badge badge-gray">unclassified</span>{% endif %}
+              </td>
+              <td>{{ lead.ownerName or '—' }}</td>
+              <td>{{ lead.businessName or '—' }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% if leads|length > 100 %}<p class="table-note">Showing the first 100 records.</p>{% endif %}
+    {% else %}
+      <div class="empty-state">
+        <div class="empty-icon">CSV</div>
+        <p>No leads yet</p>
+        <span>Upload a CSV to start building your list.</span>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
